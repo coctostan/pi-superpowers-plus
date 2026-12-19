@@ -2,6 +2,15 @@ import type { Phase, TransitionBoundary } from "./workflow-tracker";
 
 export type TransitionChoice = "next" | "fresh" | "skip" | "discuss";
 
+/** Return true when phase-boundary handoff menus are explicitly suppressed.
+ *
+ * Autonomous moment launchers set this so `agent_end` can exit instead of
+ * blocking on a TUI selection. Ordinary interactive sessions keep prompts.
+ */
+export function suppressBoundaryPrompts(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.PI_SUPERPOWERS_DISABLE_BOUNDARY_PROMPTS === "1";
+}
+
 export interface TransitionPrompt {
   boundary: TransitionBoundary;
   title: string;

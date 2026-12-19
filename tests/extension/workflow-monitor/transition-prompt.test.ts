@@ -100,6 +100,71 @@ describe("boundary prompting", () => {
     expect(agentEndSelectCalls).toBe(1);
   });
 
+  test("suppression flag skips agent_end selection", async () => {
+    const previous = process.env.PI_SUPERPOWERS_DISABLE_BOUNDARY_PROMPTS;
+    process.env.PI_SUPERPOWERS_DISABLE_BOUNDARY_PROMPTS = "1";
+    try {
+      const fake = createFakePi({ withAppendEntry: true });
+      workflowMonitorExtension(fake.api as any);
+
+      const onSessionSwitch = getSingleHandler(fake.handlers, "session_switch");
+      const onAgentEnd = getSingleHandler(fake.handlers, "agent_end");
+
+      let agentEndSelectCalls = 0;
+      const ctx = {
+        hasUI: true,
+        sessionManager: {
+          getBranch: () => [
+            {
+              type: "custom",
+              customType: WORKFLOW_TRACKER_ENTRY_TYPE,
+              data: {
+                phases: {
+                  brainstorm: "complete",
+                  plan: "pending",
+                  execute: "active",
+                  verify: "pending",
+                  review: "pending",
+                  finish: "pending",
+                },
+                currentPhase: "execute",
+                artifacts: { brainstorm: null, plan: null, execute: null, verify: null, review: null, finish: null },
+                prompted: {
+                  brainstorm: false,
+                  plan: false,
+                  execute: false,
+                  verify: false,
+                  review: false,
+                  finish: false,
+                },
+              },
+            },
+          ],
+        },
+        ui: {
+          setWidget: () => {},
+          select: async () => {
+            agentEndSelectCalls += 1;
+            return "Discuss";
+          },
+          setEditorText: () => {},
+          notify: () => {},
+        },
+      };
+
+      await onSessionSwitch({}, ctx);
+      await onAgentEnd({}, ctx);
+
+      expect(agentEndSelectCalls).toBe(0);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.PI_SUPERPOWERS_DISABLE_BOUNDARY_PROMPTS;
+      } else {
+        process.env.PI_SUPERPOWERS_DISABLE_BOUNDARY_PROMPTS = previous;
+      }
+    }
+  });
+
   test("skip marks next phase skipped and advances beyond it", async () => {
     const fake = createFakePi({ withAppendEntry: true });
     workflowMonitorExtension(fake.api as any);

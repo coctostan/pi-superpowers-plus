@@ -9,6 +9,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Autonomous sessions can suppress phase-handoff menus.** Setting
+  `PI_SUPERPOWERS_DISABLE_BOUNDARY_PROMPTS=1` makes the `agent_end`
+  boundary handler return without calling `ui.select`; ordinary
+  interactive sessions retain the existing prompts. Added helper and
+  `agent_end` regression tests.
+
 ### Removed
 
 - **`tdd-guard` extension** — TDD enforcement is now handled via runtime warnings in `workflow-monitor` and three-scenario TDD instructions embedded in agent profiles and skill text. Agent profiles no longer need `extensions: ../extensions/tdd-guard.ts` in their frontmatter.
