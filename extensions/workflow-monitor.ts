@@ -37,7 +37,7 @@ import {
   WORKFLOW_TRACKER_ENTRY_TYPE,
   type WorkflowTrackerState,
 } from "./workflow-monitor/workflow-tracker";
-import { getTransitionPrompt } from "./workflow-monitor/workflow-transitions";
+import { getTransitionPrompt, suppressBoundaryPrompts } from "./workflow-monitor/workflow-transitions";
 
 type SelectOption<T extends string> = { label: string; value: T };
 
@@ -615,7 +615,7 @@ export default function (pi: ExtensionAPI) {
 
   // --- Boundary prompting at natural handoff points ---
   pi.on("agent_end", async (_event, ctx) => {
-    if (!ctx.hasUI) return;
+    if (!ctx.hasUI || suppressBoundaryPrompts()) return;
 
     const latestState = handler.getWorkflowState();
     if (!latestState) return;
